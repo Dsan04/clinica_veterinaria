@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Turno - VetCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-calendar-check"></i> Detalle del Turno</h4>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr><th>Mascota</th><td>{{ turno.mascota }}</td></tr>
+                    <tr><th>Dueño</th><td>{{ turno.mascota.duenio }}</td></tr>
+                    <tr><th>Veterinario</th><td>{{ turno.veterinario }}</td></tr>
+                    <tr><th>Fecha y Hora</th><td>{{ turno.fecha_hora|date:"d/m/Y H:i" }}</td></tr>
+                    <tr><th>Motivo</th><td>{{ turno.motivo }}</td></tr>
+                    <tr>
+                        <th>Estado</th>
+                        <td>
+                            <span class="badge bg-{% if turno.estado == 'pendiente' %}warning text-dark{% elif turno.estado == 'confirmado' %}primary{% elif turno.estado == 'realizado' %}success{% else %}danger{% endif %}">
+                                {{ turno.get_estado_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% if turno.observaciones %}
+                    <tr><th>Observaciones</th><td>{{ turno.observaciones }}</td></tr>
+                    {% endif %}
+                </table>
+
+                {% if turno.historial %}
+                <hr>
+                <h5 class="text-success"><i class="bi bi-clipboard2-pulse"></i> Historial Médico</h5>
+                <table class="table table-borderless">
+                    <tr><th>Diagnóstico</th><td>{{ turno.historial.diagnostico }}</td></tr>
+                    <tr><th>Tratamiento</th><td>{{ turno.historial.tratamiento }}</td></tr>
+                    {% if turno.historial.peso %}<tr><th>Peso</th><td>{{ turno.historial.peso }} kg</td></tr>{% endif %}
+                    {% if turno.historial.proxima_visita %}<tr><th>Próxima visita</th><td>{{ turno.historial.proxima_visita }}</td></tr>{% endif %}
+                </table>
+                {% endif %}
+
+                <div class="d-flex gap-2 mt-3">
+                    <a href="{% url 'turno_lista' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </a>
+                    {% if perms.veterinaria.change_turno %}
+                    <a href="{% url 'turno_editar' turno.pk %}" class="btn btn-primary">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    {% endif %}
+                    {% if perms.veterinaria.delete_turno %}
+                    <a href="{% url 'turno_eliminar' turno.pk %}" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
